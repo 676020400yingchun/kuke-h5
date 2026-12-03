@@ -6,7 +6,7 @@
 
 - **正式域名（HTTPS）**：`https://hanger-on.cc`（含 `www.hanger-on.cc`，Let's Encrypt 证书自动续期，HTTP 自动跳转 HTTPS）
 - **镜像站（GitHub Pages）**：https://676020400yingchun.github.io/kuke-h5/
-- **ICP 备案**：蜀ICP备2026058652号（页脚可点击跳转工信部备案系统）
+- **ICP 备案**：蜀ICP备2026058652号-1（页脚可点击跳转工信部备案系统 https://beian.miit.gov.cn）
 
 ## 技术栈
 
