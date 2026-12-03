@@ -21,6 +21,19 @@
 <meta name="twitter:description" content="无人智能装备 · 全场景方案 · 一站式服务">
 <meta name="twitter:image" content="https://hanger-on.cc/assets/ugv-hero.jpg">
 <link rel="canonical" href="https://hanger-on.cc/">
+<!-- 镜像站自动 noindex：仅当访问域名不是正式域名时注入，正式站不受影响 -->
+<script>
+/* mirror-guard: 非 hanger-on.cc 视为镜像，注入 noindex 并打标记 */
+(function () {
+  var h = location.hostname;
+  if (h === 'hanger-on.cc' || h === 'www.hanger-on.cc') return;
+  var m = document.createElement('meta');
+  m.setAttribute('name', 'robots');
+  m.setAttribute('content', 'noindex, nofollow');
+  document.head.appendChild(m);
+  document.documentElement.setAttribute('data-mirror', '1');
+})();
+</script>
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png?v=20260928">
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 <link rel="apple-touch-icon" href="assets/favicon-32x32.png?v=20260928">
@@ -3004,9 +3017,9 @@
       <span class="lang-zh">无人智能装备 · 全场景方案 · 一站式服务<br>© 2026 · ALL RIGHTS RESERVED</span>
       <span class="lang-en">Unmanned platforms · Full-scene solutions · End-to-end<br>© 2026 · ALL RIGHTS RESERVED</span>
     </div>
-    <div class="visitor-counter" id="visitorCounter">
+    <div class="visitor-counter" id="visitorCounter" style="display:none">
       <span class="lang-zh">您是第 <b id="visitorNum"><span id="busuanzi_value_site_uv"></span></b> 位读者</span>
-      <span class="lang-en">You are visitor <b id="visitorNumEn"><span id="busuanzi_value_site_uv"></span></b></span>
+      <span class="lang-en">You are visitor <b id="visitorNumEn"></b></span>
     </div>
     <div class="icp">
       <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">蜀ICP备2026058652号</a>
@@ -3245,33 +3258,40 @@
   function showMapChoice() { document.getElementById('mapPopup').classList.add('open'); }
   function closeMapChoice(e) { if (e && e.target.closest('.map-option')) return; document.getElementById('mapPopup').classList.remove('open'); }
 
-  /* Visitor counter via 不蒜子 busuanzi, offset +578 (robust polling) */
-  (function() {
-    var OFFSET = 578, MAX_WAIT = 20000, POLL_INT = 300, applied = false;
+  /* Visitor counter via 不蒜子 busuanzi, offset +578 (robust polling + 超时兜底) */
+  (function () {
+    var OFFSET = 578, MAX_WAIT = 20000, POLL_INT = 300;
+    var box = document.getElementById('visitorCounter');
+    if (!box) return;
+    // 镜像站不展示计数（两侧统计值不同，避免误导）
+    if (document.documentElement.getAttribute('data-mirror') === '1') return;
+    var applied = false, waited = 0;
     function apply() {
       if (applied) return;
-      var uv = document.getElementById('busuanzi_value_site_uv');
-      if (uv) {
-        var digits = String(uv.textContent || '').replace(/\D/g, '');
-        if (digits !== '') {
-          var n = parseInt(digits, 10) + OFFSET;
-          var vn = document.getElementById('visitorNum');
-          var vne = document.getElementById('visitorNumEn');
-          if (vn) vn.textContent = n;
-          if (vne) vne.textContent = n;
-          applied = true;
-        }
-      }
+      var src = document.getElementById('busuanzi_value_site_uv');
+      var raw = src ? String(src.textContent || '').replace(/\D/g, '') : '';
+      if (raw === '') return;
+      var n = (parseInt(raw, 10) || 0) + OFFSET;
+      var vn = document.getElementById('visitorNum');
+      var vne = document.getElementById('visitorNumEn');
+      if (vn) vn.textContent = n;
+      if (vne) vne.textContent = n;
+      box.style.display = '';      // 拿到真实值才显示，避免空句
+      applied = true;
     }
-    window.addEventListener('load', function() {
+    function start() {
       apply();
-      var t = 0;
-      var timer = setInterval(function() {
-        t += POLL_INT;
+      if (applied) return;
+      var timer = setInterval(function () {
+        waited += POLL_INT;
         apply();
-        if (applied || t >= MAX_WAIT) clearInterval(timer);
+        if (applied || waited >= MAX_WAIT) {
+          clearInterval(timer);    // 超时保持隐藏，不显示「您是第 位读者」
+        }
       }, POLL_INT);
-    });
+    }
+    if (document.readyState === 'complete') start();
+    else window.addEventListener('load', start);
   })();
 
     /* ============= SCROLL REVEAL ============= */
